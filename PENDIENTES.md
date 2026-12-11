@@ -104,10 +104,24 @@ Hecha en Rust + Tauri. Usa poca RAM (~35 MB en dev).
 - **Subido a GitHub**: https://github.com/Ryodan88/winotch
   Rama main. Respaldo en la nube listo. (Solo código, 0.4 MB; sin target.)
 
+## ✅ Hecho (tanda 14) — ARREGLO versión instalada
+Problema: la app INSTALADA (release) se abría lageada, no cambiaba de pestaña
+y mostraba bordes oscuros. En dev funcionaba.
+Causa: el main.js leía `window.__TAURI__` en la primera línea; en release ese
+objeto a veces aún no existía y TODO el script se rompía.
+Arreglo:
+- `main.js` ahora accede a Tauri con funciones (tauri(), getCurrentWindow(),
+  invoke()) y espera con `cuandoTauriListo()` antes de arrancar.
+- La ventana arranca CHICA (220x34) e INVISIBLE; Rust la muestra (win.show())
+  recién tras posicionarla -> sin parpadeo de bordes.
+- Nuevo permiso: core:window:allow-show.
+- Rebuild release hecha y subida a GitHub (commit ff9f1a7).
+- Instalador NUEVO copiado a Descargas (reinstalar encima).
+
 ## 🔜 Siguientes (pendientes)
+- [ ] Diego REINSTALA con el instalador nuevo de Descargas y prueba.
 - [ ] **Mover la isla con el mouse** (arrastrar). (Diego: no urgente.)
 - [ ] Ya se puede borrar `target` para liberar ~18 GB (se regenera al compilar).
-      Comando: Remove-Item "...\minotch\src-tauri\target" -Recurse -Force
 
 ## ❌ Descartadas por Diego
 - Hora mundial.
