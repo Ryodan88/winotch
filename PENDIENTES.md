@@ -118,8 +118,20 @@ Arreglo:
 - Rebuild release hecha y subida a GitHub (commit ff9f1a7).
 - Instalador NUEVO copiado a Descargas (reinstalar encima).
 
+## ✅ Hecho (tanda 15) — CAUSA REAL del fallo en release
+Dos hallazgos:
+1. La app instalada era la VIEJA (reinstalar encima no reemplazó el .exe).
+   -> Hay que DESINSTALAR antes de reinstalar.
+2. El index.html cargaba el script como `type="module"` con `src="/main.js"`
+   (barra inicial). En release eso falla callado y el JS no corre -> no cambia
+   de pestaña, bordes, lag. Arreglado: `<script src="main.js" defer>` sin module
+   y sin barra.
+Además: activada la feature `devtools` de tauri para poder inspeccionar la app
+instalada (clic derecho -> Inspeccionar / F12) si hace falta ver errores.
+Commit c3a9f66. Instalador nuevo en Descargas.
+
 ## 🔜 Siguientes (pendientes)
-- [ ] Diego REINSTALA con el instalador nuevo de Descargas y prueba.
+- [ ] Diego: DESINSTALAR winotch, luego instalar el nuevo de Descargas, probar.
 - [ ] **Mover la isla con el mouse** (arrastrar). (Diego: no urgente.)
 - [ ] Ya se puede borrar `target` para liberar ~18 GB (se regenera al compilar).
 
