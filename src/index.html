@@ -37,9 +37,6 @@
         <button class="ico" data-tab="tareas" title="Tareas y recordatorios" aria-label="Tareas y recordatorios">
           <svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
         </button>
-        <button class="ico" data-tab="micro" title="Micrófono" aria-label="Micrófono">
-          <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
-        </button>
         <button class="ico" data-tab="ventanas" title="Cambiar ventana" aria-label="Cambiar ventana">
           <svg viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7 20h14a0 0 0 0 0 0 0V8"/></svg>
         </button>
@@ -205,16 +202,7 @@
               <div id="wg-disco" class="wg-val">—</div>
               <div class="wg-barra"><div id="wg-disco-bar" class="wg-barra-ll"></div></div>
             </div>
-            <div class="wg-card">
-              <div class="wg-lbl">CPU</div>
-              <div id="wg-cpu" class="wg-val">—</div>
-              <div class="wg-barra"><div id="wg-cpu-bar" class="wg-barra-ll azul"></div></div>
-            </div>
-            <div class="wg-card">
-              <div class="wg-lbl">Memoria (RAM)</div>
-              <div id="wg-ram" class="wg-val">—</div>
-              <div class="wg-barra"><div id="wg-ram-bar" class="wg-barra-ll naranja"></div></div>
-            </div>
+
           </div>
         </div>
 
@@ -237,26 +225,9 @@
               <div class="tr-form rec-form">
                 <input id="rec-input" class="web-in" placeholder="Recuérdame…" />
                 <input id="rec-hora" type="datetime-local" class="web-in" />
-                <select id="rec-repetir" class="web-in">
-                  <option value="0">Una vez</option>
-                  <option value="1">Cada día</option>
-                  <option value="7">Cada semana</option>
-                  <option value="30">Cada mes</option>
-                </select>
                 <button id="rec-add" class="pp-borrar">Agregar recordatorio</button>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- ===== MICRÓFONO ===== -->
-        <div class="panel" data-panel="micro">
-          <div class="mic-caja">
-            <button id="mic-btn" class="mic-circulo">
-              <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
-            </button>
-            <div id="mic-estado" class="mic-estado">Micrófono activo</div>
-            <div class="mic-ayuda">Clic para silenciar · o Ctrl + Alt + M</div>
           </div>
         </div>
 

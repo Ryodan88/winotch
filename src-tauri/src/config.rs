@@ -48,22 +48,4 @@ pub fn config_guardar(app: tauri::AppHandle, tema: String, posicion: String) -> 
     c
 }
 
-// Mueve la isla a la posición elegida. La llama el frontend al cambiar.
-#[tauri::command]
-pub fn mover_isla(win: tauri::WebviewWindow, posicion: String) {
-    if let Some(monitor) = win.primary_monitor().ok().flatten() {
-        let screen = monitor.size();
-        if let Ok(win_size) = win.outer_size() {
-            let (x, y) = match posicion.as_str() {
-                "derecha" => (
-                    screen.width as i32 - win_size.width as i32,
-                    (screen.height as i32 - win_size.height as i32) / 2,
-                ),
-                "izquierda" => (0, (screen.height as i32 - win_size.height as i32) / 2),
-                // "arriba" por defecto
-                _ => ((screen.width as i32 - win_size.width as i32) / 2, 0),
-            };
-            let _ = win.set_position(tauri::PhysicalPosition::new(x, y));
-        }
-    }
-}
+

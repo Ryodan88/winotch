@@ -16,8 +16,6 @@ pub struct Recordatorio {
     pub texto: String,
     pub cuando: i64,   // momento en segundos (epoch), cuándo avisar
     pub avisado: bool, // ya se avisó
-    #[serde(default)]
-    pub repetir: i64,  // cada cuántos DÍAS se repite (0 = no repite)
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -73,11 +71,7 @@ pub fn tareas_lista(app: tauri::AppHandle) -> Vec<Tarea> {
 pub fn tarea_agregar(app: tauri::AppHandle, texto: String) -> Vec<Tarea> {
     let mut d = cargar(&app);
     let id = nuevo_id(&mut d);
-    d.tareas.push(Tarea {
-        id,
-        texto: texto.trim().to_string(),
-        hecha: false,
-    });
+    d.tareas.push(Tarea { id, texto: texto.trim().to_string(), hecha: false });
     grabar(&app, &d);
     d.tareas
 }
@@ -100,7 +94,7 @@ pub fn tarea_borrar(app: tauri::AppHandle, id: u64) -> Vec<Tarea> {
     d.tareas
 }
 
-// ===== RECORDATORIOS =====
+// ===== RECORDATORIOS (aviso único) =====
 
 #[tauri::command]
 pub fn recordatorios_lista(app: tauri::AppHandle) -> Vec<Recordatorio> {
@@ -108,12 +102,7 @@ pub fn recordatorios_lista(app: tauri::AppHandle) -> Vec<Recordatorio> {
 }
 
 #[tauri::command]
-pub fn recordatorio_agregar(
-    app: tauri::AppHandle,
-    texto: String,
-    cuando: i64,
-    repetir: i64,
-) -> Vec<Recordatorio> {
+pub fn recordatorio_agregar(app: tauri::AppHandle, texto: String, cuando: i64) -> Vec<Recordatorio> {
     let mut d = cargar(&app);
     let id = nuevo_id(&mut d);
     d.recordatorios.push(Recordatorio {
@@ -121,7 +110,6 @@ pub fn recordatorio_agregar(
         texto: texto.trim().to_string(),
         cuando,
         avisado: false,
-        repetir: repetir.max(0),
     });
     grabar(&app, &d);
     d.recordatorios
@@ -135,44 +123,12 @@ pub fn recordatorio_borrar(app: tauri::AppHandle, id: u64) -> Vec<Recordatorio> 
     d.recordatorios
 }
 
-// Cuando llega la hora: si el recordatorio se repite, lo reprograma para la
-// próxima vez (suma los días). Si no, lo marca como avisado.
 #[tauri::command]
 pub fn recordatorio_avisado(app: tauri::AppHandle, id: u64) -> Vec<Recordatorio> {
     let mut d = cargar(&app);
     if let Some(r) = d.recordatorios.iter_mut().find(|r| r.id == id) {
-        if r.repetir > 0 {
-            // reprogramar: sumar los días hasta que quede en el futuro
-            let paso = r.repetir * 86400;
-            let ahora = ahora_seg();
-            while r.cuando <= ahora {
-                r.cuando += paso;
-            }
-            r.avisado = false; // sigue activo para la próxima
-        } else {
-            r.avisado = true;
-        }
+        r.avisado = true;
     }
     grabar(&app, &d);
     d.recordatorios
-}
-
-// Posponer: mueve el aviso N minutos hacia adelante desde ahora.
-#[tauri::command]
-pub fn recordatorio_posponer(app: tauri::AppHandle, id: u64, minutos: i64) -> Vec<Recordatorio> {
-    let mut d = cargar(&app);
-    if let Some(r) = d.recordatorios.iter_mut().find(|r| r.id == id) {
-        r.cuando = ahora_seg() + minutos.max(1) * 60;
-        r.avisado = false;
-    }
-    grabar(&app, &d);
-    d.recordatorios
-}
-
-fn ahora_seg() -> i64 {
-    use std::time::{SystemTime, UNIX_EPOCH};
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0)
 }

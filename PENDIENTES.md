@@ -130,8 +130,19 @@ Además: activada la feature `devtools` de tauri para poder inspeccionar la app
 instalada (clic derecho -> Inspeccionar / F12) si hace falta ver errores.
 Commit c3a9f66. Instalador nuevo en Descargas.
 
+## ✅ Hecho (tanda 16) — CAUSA REAL encontrada
+La consola de la app instalada estaba LIMPIA (sin errores): el JS corría bien.
+El problema era la ventana: tenía `"focus": false`, y en release eso impide
+que reciba clics y hover -> se ve pero no cambia de pestaña, parece lageada.
+Arreglo: quitado `focus: false`, quitado `visible: false`, `resizable: true`.
+Commit 83d2ad5. Instalador nuevo en Descargas.
+
+Nota: "no me deja desinstalar/borrar" = la app sigue CORRIENDO. Hay que cerrarla
+del todo (clic en la X de la isla, o Administrador de tareas -> winotch -> Finalizar)
+antes de desinstalar o reinstalar.
+
 ## 🔜 Siguientes (pendientes)
-- [ ] Diego: DESINSTALAR winotch, luego instalar el nuevo de Descargas, probar.
+- [ ] Diego: cerrar winotch, desinstalar, instalar el nuevo de Descargas, probar.
 - [ ] **Mover la isla con el mouse** (arrastrar). (Diego: no urgente.)
 - [ ] Ya se puede borrar `target` para liberar ~18 GB (se regenera al compilar).
 

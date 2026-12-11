@@ -11,36 +11,31 @@ html, body {
   cursor: default;
 }
 
-/* La isla llena TODA la ventana, sin margen ni borde. */
+/* La ventana es grande y transparente. La ISLA (negra) se centra arriba y
+   crece/achica según su contenido. El resto de la ventana es invisible, así
+   que no hay bordes ni rectángulos. */
+/* El body no estorba: la isla empieza en la esquina y la ventana se ajusta
+   a su tamaño (lo hace el JS con setSize). Así no hay área transparente
+   sobrante que se vea gris. */
 body { width: 100%; height: 100%; }
 
 .isla {
-  /* La isla llena TODA la ventana (la ventana ya tiene el tamaño correcto:
-     chica cuando está cerrada, grande cuando está abierta). Así no queda
-     ninguna franja ni borde que sobresalga. */
-  width: 100%;
-  height: 100%;
-  /* translúcido: color oscuro + desenfoque de lo que hay detrás. */
-  background: rgba(16, 16, 16, 0.9);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  backdrop-filter: blur(22px) saturate(150%);
+  /* tamaño chico de reposo (notch) */
+  width: 200px;
+  height: 30px;
+  /* fondo oscuro translúcido. SIN desenfoque en vivo (congela en Windows)
+     y SIN sombra (la sombra se dibujaba fuera y se veía como borde oscuro). */
+  background: rgba(16, 16, 16, 0.95);
   /* esquinas de abajo redondas, arriba recto: cuelga del borde */
   border-radius: 0 0 20px 20px;
   overflow: hidden;
-
-  /* SOLO animamos color y esquinas. El tamaño lo mueve la ventana,
-     no la isla (si lo animaran los dos, parpadea). */
-  transition:
-    background 0.3s ease,
-    border-radius 0.3s ease;
-
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
 }
 
-/* ABIERTA: solo cambia el color y las esquinas. El tamaño es de la ventana. */
+/* ABIERTA: ancho fijo, ALTO automático (se ajusta a cada pestaña). */
 .isla.abierta {
-  background: rgba(16, 16, 16, 0.92);
-  border-radius: 0 0 28px 28px;
+  width: 560px;
+  height: auto;
+  border-radius: 0 0 24px 24px;
 }
 
 /* Barra de iconos */

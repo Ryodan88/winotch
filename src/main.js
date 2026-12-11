@@ -153,35 +153,17 @@ async function refrescarPorta() {
   for (const it of lista) {
     const div = document.createElement("div");
     div.className = "pp-item";
-
-    if (it.tipo === "imagen") {
-      // tarjeta con miniatura de la imagen
-      div.innerHTML =
-        '<span class="pp-tipo">🖼️</span>' +
-        '<img class="pp-img" alt="imagen" />' +
-        '<span class="pp-texto pp-img-lbl">Imagen · clic abre Win+V</span>' +
-        '<span class="pp-copiado">copiado ✓</span>';
-      div.querySelector(".pp-img").src = it.imagen;
-      // clic en una imagen: abre Win+V (historial de Windows) para pegarla
-      div.addEventListener("click", async () => {
-        await invoke("abrir_win_v");
-        div.classList.add("ok");
-        setTimeout(() => div.classList.remove("ok"), 1200);
-      });
-    } else {
-      // texto o enlace
-      const icono = it.tipo === "enlace" ? "🔗" : "📄";
-      div.innerHTML =
-        '<span class="pp-tipo">' + icono + "</span>" +
-        '<span class="pp-texto"></span>' +
-        '<span class="pp-copiado">copiado ✓</span>';
-      div.querySelector(".pp-texto").textContent = it.texto;
-      div.addEventListener("click", async () => {
-        await invoke("porta_copiar", { texto: it.texto });
-        div.classList.add("ok");
-        setTimeout(() => div.classList.remove("ok"), 1200);
-      });
-    }
+    const icono = it.es_enlace ? "🔗" : "📄";
+    div.innerHTML =
+      '<span class="pp-tipo">' + icono + "</span>" +
+      '<span class="pp-texto"></span>' +
+      '<span class="pp-copiado">copiado ✓</span>';
+    div.querySelector(".pp-texto").textContent = it.texto;
+    div.addEventListener("click", async () => {
+      await invoke("porta_copiar", { texto: it.texto });
+      div.classList.add("ok");
+      setTimeout(() => div.classList.remove("ok"), 1200);
+    });
     cont.appendChild(div);
   }
 }
@@ -286,10 +268,9 @@ function pintarRecordatorios(lista) {
     const hora = fecha.toLocaleString("es-ES", {
       day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
     });
-    const rep = r.repetir > 0 ? " 🔁" : "";
     div.innerHTML =
       '<span class="tr-texto"></span>' +
-      '<span class="rec-cuando">' + hora + rep + "</span>" +
+      '<span class="rec-cuando">' + hora + "</span>" +
       '<span class="tr-x">×</span>';
     div.querySelector(".tr-texto").textContent = r.texto;
     div.querySelector(".tr-x").addEventListener("click", async () => {
@@ -304,15 +285,12 @@ async function refrescarRecordatorios() {
 async function agregarRecordatorio() {
   const inp = document.getElementById("rec-input");
   const hora = document.getElementById("rec-hora");
-  const repSel = document.getElementById("rec-repetir");
   const texto = inp.value.trim();
   if (!texto || !hora.value) return;
   const cuando = Math.floor(new Date(hora.value).getTime() / 1000);
-  const repetir = parseInt(repSel.value, 10) || 0;
-  pintarRecordatorios(await invoke("recordatorio_agregar", { texto, cuando, repetir }));
+  pintarRecordatorios(await invoke("recordatorio_agregar", { texto, cuando }));
   inp.value = "";
   hora.value = "";
-  repSel.value = "0";
 }
 // Revisa si algún recordatorio ya llegó y avisa.
 async function revisarRecordatorios() {
@@ -340,7 +318,7 @@ function mostrarAviso(id, texto) {
     a.play().catch(() => {});
   } catch (e) {}
 
-  // tarjeta flotante dentro de la isla con botón posponer
+  // tarjeta flotante con botón "Listo"
   const prev = document.getElementById("aviso-flotante");
   if (prev) prev.remove();
   const caja = document.createElement("div");
@@ -350,36 +328,12 @@ function mostrarAviso(id, texto) {
     '<div class="aviso-tit">⏰ Recordatorio</div>' +
     '<div class="aviso-txt"></div>' +
     '<div class="aviso-btns">' +
-    '<button class="aviso-b" data-min="10">Posponer 10 min</button>' +
     '<button class="aviso-b listo">Listo</button>' +
     "</div>";
   caja.querySelector(".aviso-txt").textContent = texto;
-  caja.querySelector(".aviso-b[data-min]").addEventListener("click", async () => {
-    await invoke("recordatorio_posponer", { id, minutos: 10 });
-    caja.remove();
-    refrescarRecordatorios();
-  });
   caja.querySelector(".aviso-b.listo").addEventListener("click", () => caja.remove());
   document.body.appendChild(caja);
-  // se quita solo a los 30 segundos
   setTimeout(() => { if (caja.parentNode) caja.remove(); }, 30000);
-}
-
-// ---------- MICRÓFONO ----------
-function pintarMicro(silenciado) {
-  const circ = document.getElementById("mic-btn");
-  const est = document.getElementById("mic-estado");
-  const icoBarra = document.querySelector('.ico[data-tab="micro"]');
-  if (!circ) return;
-  circ.classList.toggle("mute", silenciado);
-  est.textContent = silenciado ? "Micrófono silenciado" : "Micrófono activo";
-  if (icoBarra) icoBarra.style.color = silenciado ? "#ff6b6b" : "";
-}
-async function refrescarMicro() {
-  try { pintarMicro(await invoke("micro_estado")); } catch (e) {}
-}
-async function toggleMicro() {
-  try { pintarMicro(await invoke("micro_toggle")); } catch (e) {}
 }
 
 // ---------- SITIOS WEB ----------
@@ -448,20 +402,6 @@ async function refrescarWidgets() {
   } else {
     disco.textContent = "—";
   }
-
-  // CPU
-  const cpu = document.getElementById("wg-cpu");
-  const cpuBar = document.getElementById("wg-cpu-bar");
-  if (cpu) { cpu.textContent = info.cpu_pct + "%"; cpuBar.style.width = info.cpu_pct + "%"; }
-
-  // RAM
-  const ram = document.getElementById("wg-ram");
-  const ramBar = document.getElementById("wg-ram-bar");
-  if (ram) {
-    ram.textContent = info.ram_pct + "%";
-    ram.title = info.ram_usada + " de " + info.ram_total + " GB";
-    ramBar.style.width = info.ram_pct + "%";
-  }
 }
 
 // ---------- CALENDARIO ----------
@@ -514,12 +454,20 @@ function marcarPosicion(pos) {
     b.classList.toggle("activo", b.dataset.pos === pos);
   });
 }
+function aplicarPosicion(pos) {
+  // Por ahora la isla va siempre arriba al centro (la ventana se recentra
+  // sola al cambiar de tamaño). Dejamos esto sin efecto visual.
+  return;
+  // eslint-disable-next-line no-unreachable
+  const b = document.body;
+  b.classList.remove("pos-arriba", "pos-izquierda", "pos-derecha");
+  b.classList.add("pos-" + pos);
+}
 async function cargarConfig() {
   try { cfgActual = await invoke("config_leer"); } catch (e) {}
   aplicarTema(cfgActual.tema);
   marcarPosicion(cfgActual.posicion);
-  // aplicar la posición guardada
-  invoke("mover_isla", { posicion: cfgActual.posicion }).catch(() => {});
+  aplicarPosicion(cfgActual.posicion);
 }
 async function guardarConfig() {
   try {
@@ -541,54 +489,50 @@ function cambiarPestana(tab) {
   if (tab === "web") refrescarWeb();
   if (tab === "widgets") refrescarWidgets();
   if (tab === "tareas") { refrescarTareas(); refrescarRecordatorios(); }
-  if (tab === "micro") refrescarMicro();
-  if (tab === "widgets") refrescarWidgets();
   if (tab === "config") { marcarPosicion(cfgActual.posicion); }
 }
 
-// ---------- ABRIR / CERRAR / PIN / ZONAS MUERTAS ----------
+// ---------- ABRIR / CERRAR ----------
 let fijada = false;      // ¿pin activo? (se queda abierta)
+let timerCerrar = null;  // pausa antes de cerrar
+var cfgActual = { tema: "negro", posicion: "arriba" };
 
-// Tamaños de la ventana. Cerrada = chica (solo el notch, sin zonas muertas).
-// Abierta = grande. Así no hay bordes invisibles que roben clics.
-const TAM_CERRADA = { w: 220, h: 34 };
-const TAM_ABIERTA = { w: 600, h: 480 };
-
-async function ventana(w, h) {
+// La ventana se ajusta al tamaño de la isla para que NO quede área
+// transparente grande (que en algunos PC se ve gris y tapa media pantalla).
+async function ajustarVentana() {
   try {
+    const isla = document.getElementById("isla");
     const { LogicalSize } = tauri().window;
-    await getCurrentWindow().setSize(new LogicalSize(w, h));
-    // reubicar según la posición elegida (arriba / izquierda / derecha)
-    await invoke("mover_isla", { posicion: cfgActual.posicion });
+    const w = Math.ceil(isla.offsetWidth);
+    const h = Math.ceil(isla.offsetHeight);
+    const win = getCurrentWindow();
+    await win.setSize(new LogicalSize(w, h));
+    // recentrar arriba: mover la ventana para que quede centrada en X, pegada arriba
+    const { LogicalPosition } = tauri().window;
+    const mon = await win.currentMonitor();
+    if (mon) {
+      const anchoPantalla = mon.size.width / mon.scaleFactor;
+      const x = Math.round((anchoPantalla - w) / 2);
+      await win.setPosition(new LogicalPosition(x, 0));
+    }
   } catch (e) {}
 }
 
-let timerCerrar = null;   // pausa antes de cerrar
-let estaAbierta = false;  // evita abrir/cerrar de más
-var cfgActual = { tema: "negro", posicion: "arriba" }; // config actual (var: existe desde el inicio)
-
 function abrir() {
-  // cancela cualquier cierre pendiente
   if (timerCerrar) { clearTimeout(timerCerrar); timerCerrar = null; }
-  if (estaAbierta) return;
-  estaAbierta = true;
-  // 1) agranda la ventana PRIMERO, 2) muestra el contenido después
-  ventana(TAM_ABIERTA.w, TAM_ABIERTA.h);
   document.getElementById("isla").classList.add("abierta");
+  // esperar a que el CSS crezca, luego ajustar la ventana al nuevo tamaño
+  setTimeout(ajustarVentana, 380);
 }
 
 function cerrar() {
-  if (fijada) return; // si está fijada, no cerrar
-  // pausa: si el mouse vuelve antes de 180ms, no cierra (evita parpadeo)
+  if (fijada) return;
   if (timerCerrar) clearTimeout(timerCerrar);
   timerCerrar = setTimeout(() => {
     timerCerrar = null;
-    estaAbierta = false;
-    // 1) oculta el contenido PRIMERO
     document.getElementById("isla").classList.remove("abierta");
-    // 2) achica la ventana DESPUÉS de que el contenido se fue (250ms)
-    setTimeout(() => { if (!estaAbierta) ventana(TAM_CERRADA.w, TAM_CERRADA.h); }, 250);
-  }, 180);
+    setTimeout(ajustarVentana, 380);
+  }, 150);
 }
 
 // Espera a que window.__TAURI__ esté listo (en release puede tardar un poco).
@@ -705,22 +649,9 @@ window.addEventListener("DOMContentLoaded", () => {
     b.addEventListener("click", () => {
       cfgActual.posicion = b.dataset.pos;
       marcarPosicion(cfgActual.posicion);
-      invoke("mover_isla", { posicion: cfgActual.posicion }).catch(() => {});
+      aplicarPosicion(cfgActual.posicion);
       guardarConfig();
     });
-  });
-
-  // widgets CPU/RAM: refrescar cada 2s si el panel está abierto
-  setInterval(() => {
-    const p = document.querySelector('.panel[data-panel="widgets"]');
-    if (p && p.classList.contains("activo")) refrescarWidgets();
-  }, 2000);
-
-  // micrófono
-  document.getElementById("mic-btn").addEventListener("click", toggleMicro);
-  // cuando se usa el atajo Ctrl+Alt+M, Rust avisa y actualizamos
-  getCurrentWindow().listen("micro-cambio", (ev) => {
-    pintarMicro(ev.payload === true);
   });
 
   // permiso de notificaciones para recordatorios
@@ -761,13 +692,11 @@ window.addEventListener("DOMContentLoaded", () => {
   revisarRecordatorios();
   setInterval(revisarRecordatorios, 20 * 1000);
 
-  // estado del micrófono al arrancar
-  refrescarMicro();
-
   // cargar tema y posición guardados
   cargarConfig();
 
-  // Al arrancar: ventana chica (solo el notch).
-  ventana(TAM_CERRADA.w, TAM_CERRADA.h);
+  // ajustar la ventana al tamaño del notch chico al arrancar
+  ajustarVentana();
+
  }); // fin cuandoTauriListo
 });

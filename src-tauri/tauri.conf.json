@@ -11,14 +11,15 @@
     "windows": [
       {
         "title": "winotch",
-        "width": 220,
-        "height": 34,
+        "width": 200,
+        "height": 30,
         "decorations": false,
         "transparent": true,
         "alwaysOnTop": true,
         "resizable": true,
         "skipTaskbar": true,
-        "shadow": false
+        "shadow": false,
+        "focus": true
       }
     ],
     "security": {
