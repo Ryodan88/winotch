@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiNotch</title>
+    <script type="module" src="/main.js" defer></script>
+  </head>
+
+  <body>
+    <!-- La isla. Notch pegado arriba. Crece al pasar el mouse. -->
+    <div id="isla" class="isla">
+      <!-- Barra de iconos finos de línea -->
+      <nav class="barra">
+        <button class="ico activo" data-tab="musica" title="Música" aria-label="Música">
+          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </button>
+        <button class="ico" data-tab="reloj" title="Reloj y clima" aria-label="Reloj y clima">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </button>
+        <button class="ico" data-tab="control" title="Controles" aria-label="Controles">
+          <svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></svg>
+        </button>
+        <button class="ico" data-tab="porta" title="Portapapeles" aria-label="Portapapeles">
+          <svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>
+        </button>
+        <button class="ico" data-tab="estante" title="Estante de archivos" aria-label="Estante de archivos">
+          <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </button>
+        <button class="ico" data-tab="web" title="Sitios web" aria-label="Sitios web">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+        </button>
+        <button class="ico" data-tab="widgets" title="Widgets del PC" aria-label="Widgets del PC">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </button>
+        <button class="ico" data-tab="tareas" title="Tareas y recordatorios" aria-label="Tareas y recordatorios">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+        </button>
+        <button class="ico" data-tab="micro" title="Micrófono" aria-label="Micrófono">
+          <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+        </button>
+        <button class="ico" data-tab="ventanas" title="Cambiar ventana" aria-label="Cambiar ventana">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7 20h14a0 0 0 0 0 0 0V8"/></svg>
+        </button>
+
+        <button class="ico" data-tab="config" title="Configuración" aria-label="Configuración">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <span class="sep"></span>
+
+        <button class="ico" id="btn-pin" title="Fijar abierta (para arrastrar archivos)" aria-label="Fijar abierta">
+          <svg viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 7 3 3H7l3-3-1-7z"/></svg>
+        </button>
+        <button class="ico cerrar" id="btn-cerrar" title="Cerrar" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </nav>
+
+      <!-- Contenido: un panel por pestaña -->
+      <div class="cuerpo">
+
+        <!-- ===== MÚSICA ===== -->
+        <div class="panel activo" data-panel="musica">
+          <!-- foto del álbum de fondo, borrosa -->
+          <div id="mus-fondo" class="mus-fondo"></div>
+          <div class="mus-top">
+            <img id="mus-caratula" class="mus-caratula" alt="" />
+            <div class="mus-info">
+              <div id="mus-titulo" class="mus-titulo">Nada sonando</div>
+              <div id="mus-artista" class="mus-artista">—</div>
+            </div>
+          </div>
+          <div class="mus-barra">
+            <span id="mus-pos" class="mus-tiempo">0:00</span>
+            <div class="mus-pista"><div id="mus-progreso" class="mus-progreso"></div></div>
+            <span id="mus-dur" class="mus-tiempo">0:00</span>
+          </div>
+          <div class="mus-ctrl">
+            <button class="mus-btn" id="mus-prev" title="Anterior" aria-label="Anterior">
+              <svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8z"/><path d="M5 19V5"/></svg>
+            </button>
+            <button class="mus-btn grande" id="mus-play" title="Pausa/Play" aria-label="Pausa o reproducir">
+              <svg id="ic-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>
+              <svg id="ic-pause" viewBox="0 0 24 24" style="display:none"><path d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg>
+            </button>
+            <button class="mus-btn" id="mus-next" title="Siguiente" aria-label="Siguiente">
+              <svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== RELOJ + CLIMA ===== -->
+        <div class="panel" data-panel="reloj">
+          <div class="rc">
+            <div class="rc-reloj">
+              <div id="hora" class="hora">--:--</div>
+              <div id="fecha" class="fecha">—</div>
+            </div>
+            <div class="rc-clima" id="clima-caja">
+              <div id="clima-icono" class="clima-icono">⛅</div>
+              <div class="clima-datos">
+                <div id="clima-temp" class="clima-temp">—</div>
+                <div id="clima-ciudad" class="clima-ciudad">Sin ciudad</div>
+                <div id="clima-maxmin" class="clima-maxmin"></div>
+              </div>
+            </div>
+          </div>
+          <div class="rc-ciudad">
+            <input id="ciudad-input" placeholder="Escribe tu ciudad y Enter…" />
+            <button id="ciudad-btn">Fijar</button>
+          </div>
+
+          <!-- Calendario del mes -->
+          <div class="cal">
+            <div class="cal-cab">
+              <button id="cal-prev" class="cal-nav">‹</button>
+              <span id="cal-mes" class="cal-mes">—</span>
+              <button id="cal-next" class="cal-nav">›</button>
+            </div>
+            <div class="cal-dias-sem">
+              <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+            </div>
+            <div id="cal-grid" class="cal-grid"></div>
+          </div>
+        </div>
+
+        <!-- ===== CONTROLES ===== -->
+        <div class="panel" data-panel="control">
+          <div class="ctrl-fila">
+            <span class="ctrl-lbl">Volumen</span>
+            <div class="ctrl-botones">
+              <button class="ctrl-b" id="vol-menos">−</button>
+              <button class="ctrl-b" id="vol-mute">🔇</button>
+              <button class="ctrl-b" id="vol-mas">+</button>
+            </div>
+          </div>
+          <div class="ctrl-fila">
+            <span class="ctrl-lbl">Brillo</span>
+            <input type="range" id="brillo-range" min="10" max="100" value="80" class="ctrl-slider" />
+          </div>
+          <div class="ctrl-fila">
+            <span class="ctrl-lbl">Red</span>
+            <div class="ctrl-botones">
+              <button class="ctrl-chip" id="wifi-btn">Wi-Fi</button>
+              <button class="ctrl-chip" id="bt-btn">Bluetooth</button>
+            </div>
+          </div>
+          <div class="ctrl-fila">
+            <span class="ctrl-lbl">Más</span>
+            <div class="ctrl-botones">
+              <button class="ctrl-chip" id="noche-btn">🌙 Luz nocturna</button>
+              <button class="ctrl-chip" id="enfoque-btn">🎯 Enfoque</button>
+              <button class="ctrl-chip" id="energia-btn">🔋 Energía</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== PORTAPAPELES ===== -->
+        <div class="panel" data-panel="porta">
+          <div class="pp-cab">
+            <span class="pp-titulo">Portapapeles</span>
+            <button id="pp-borrar" class="pp-borrar">Borrar todo</button>
+          </div>
+          <div id="pp-lista" class="pp-lista">
+            <p class="vacio">Copia algo (Ctrl+C) y aparecerá aquí.</p>
+          </div>
+        </div>
+
+        <!-- ===== ESTANTE DE ARCHIVOS ===== -->
+        <div class="panel" data-panel="estante">
+          <div class="pp-cab">
+            <span class="pp-titulo">Estante · <span id="est-conteo">0</span> archivos</span>
+            <button id="est-vaciar" class="pp-borrar">Vaciar</button>
+          </div>
+          <div id="est-grid" class="est-grid">
+            <p class="vacio">Arrastra archivos aquí para guardarlos.</p>
+          </div>
+        </div>
+
+        <!-- ===== SITIOS WEB ===== -->
+        <div class="panel" data-panel="web">
+          <div class="pp-cab">
+            <span class="pp-titulo">Sitios</span>
+          </div>
+          <div id="web-grid" class="web-grid"></div>
+          <div class="web-form">
+            <input id="web-nombre" class="web-in" placeholder="Nombre (ej: YouTube)" />
+            <input id="web-url" class="web-in" placeholder="dirección (ej: youtube.com)" />
+            <button id="web-add" class="pp-borrar">Agregar</button>
+          </div>
+        </div>
+
+        <!-- ===== WIDGETS DEL PC ===== -->
+        <div class="panel" data-panel="widgets">
+          <div class="wg-grid">
+            <div class="wg-card">
+              <div class="wg-lbl">Batería</div>
+              <div id="wg-bateria" class="wg-val">—</div>
+              <div id="wg-carga" class="wg-sub"></div>
+            </div>
+            <div class="wg-card">
+              <div class="wg-lbl">Disco C:</div>
+              <div id="wg-disco" class="wg-val">—</div>
+              <div class="wg-barra"><div id="wg-disco-bar" class="wg-barra-ll"></div></div>
+            </div>
+            <div class="wg-card">
+              <div class="wg-lbl">CPU</div>
+              <div id="wg-cpu" class="wg-val">—</div>
+              <div class="wg-barra"><div id="wg-cpu-bar" class="wg-barra-ll azul"></div></div>
+            </div>
+            <div class="wg-card">
+              <div class="wg-lbl">Memoria (RAM)</div>
+              <div id="wg-ram" class="wg-val">—</div>
+              <div class="wg-barra"><div id="wg-ram-bar" class="wg-barra-ll naranja"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== TAREAS + RECORDATORIOS ===== -->
+        <div class="panel" data-panel="tareas">
+          <div class="tr-cols">
+            <!-- Tareas -->
+            <div class="tr-col">
+              <div class="pp-cab"><span class="pp-titulo">Tareas</span></div>
+              <div id="tareas-lista" class="tr-lista"></div>
+              <div class="tr-form">
+                <input id="tarea-input" class="web-in" placeholder="Nueva tarea…" />
+                <button id="tarea-add" class="pp-borrar">+</button>
+              </div>
+            </div>
+            <!-- Recordatorios -->
+            <div class="tr-col">
+              <div class="pp-cab"><span class="pp-titulo">Recordatorios</span></div>
+              <div id="rec-lista" class="tr-lista"></div>
+              <div class="tr-form rec-form">
+                <input id="rec-input" class="web-in" placeholder="Recuérdame…" />
+                <input id="rec-hora" type="datetime-local" class="web-in" />
+                <select id="rec-repetir" class="web-in">
+                  <option value="0">Una vez</option>
+                  <option value="1">Cada día</option>
+                  <option value="7">Cada semana</option>
+                  <option value="30">Cada mes</option>
+                </select>
+                <button id="rec-add" class="pp-borrar">Agregar recordatorio</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== MICRÓFONO ===== -->
+        <div class="panel" data-panel="micro">
+          <div class="mic-caja">
+            <button id="mic-btn" class="mic-circulo">
+              <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+            </button>
+            <div id="mic-estado" class="mic-estado">Micrófono activo</div>
+            <div class="mic-ayuda">Clic para silenciar · o Ctrl + Alt + M</div>
+          </div>
+        </div>
+
+        <!-- ===== CONFIGURACIÓN ===== -->
+        <div class="panel" data-panel="config">
+          <div class="cfg-bloque">
+            <div class="cfg-titulo">Color de la isla</div>
+            <div class="cfg-temas">
+              <button class="tema-b" data-tema="negro" style="background:#141414" title="Negro"></button>
+              <button class="tema-b" data-tema="grafito" style="background:#2b2f36" title="Grafito"></button>
+              <button class="tema-b" data-tema="azul" style="background:#13263f" title="Azul"></button>
+              <button class="tema-b" data-tema="lavanda" style="background:#2a2140" title="Lavanda"></button>
+            </div>
+          </div>
+          <div class="cfg-bloque">
+            <div class="cfg-titulo">Posición</div>
+            <div class="cfg-pos">
+              <button class="pos-b" data-pos="arriba">Arriba centro</button>
+              <button class="pos-b" data-pos="izquierda">Izquierda</button>
+              <button class="pos-b" data-pos="derecha">Derecha</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== CAMBIAR VENTANA ===== -->
+        <div class="panel" data-panel="ventanas">
+          <div class="vent">
+            <button class="vent-b ancho" id="win-tab">
+              <div class="vent-ic">▤</div>
+              <div class="vent-txt">Ver todas las ventanas<br><small>Win + Tab</small></div>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </body>
+</html>

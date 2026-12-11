@@ -1,0 +1,698 @@
+/* Fondo de la ventana: transparente, para que solo se vea la isla */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  color: #eaeaea;
+  user-select: none;
+  cursor: default;
+}
+
+/* La isla llena TODA la ventana, sin margen ni borde. */
+body { width: 100%; height: 100%; }
+
+.isla {
+  /* La isla llena TODA la ventana (la ventana ya tiene el tamaño correcto:
+     chica cuando está cerrada, grande cuando está abierta). Así no queda
+     ninguna franja ni borde que sobresalga. */
+  width: 100%;
+  height: 100%;
+  /* translúcido: color oscuro + desenfoque de lo que hay detrás. */
+  background: rgba(16, 16, 16, 0.9);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  /* esquinas de abajo redondas, arriba recto: cuelga del borde */
+  border-radius: 0 0 20px 20px;
+  overflow: hidden;
+
+  /* SOLO animamos color y esquinas. El tamaño lo mueve la ventana,
+     no la isla (si lo animaran los dos, parpadea). */
+  transition:
+    background 0.3s ease,
+    border-radius 0.3s ease;
+
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+}
+
+/* ABIERTA: solo cambia el color y las esquinas. El tamaño es de la ventana. */
+.isla.abierta {
+  background: rgba(16, 16, 16, 0.92);
+  border-radius: 0 0 28px 28px;
+}
+
+/* Barra de iconos */
+.barra {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  height: 46px;
+  padding: 0 14px;
+  opacity: 0;
+  transition: opacity 0.25s ease 0.1s;
+}
+.isla.abierta .barra { opacity: 1; }
+
+/* Iconos: finos, de línea, sin color ni fondo (como la foto) */
+.ico {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s;
+}
+.ico svg {
+  width: 18px;
+  height: 18px;
+  fill: none;                /* sin relleno */
+  stroke: #cfcfcf;           /* línea gris clara */
+  stroke-width: 1.6;         /* línea fina */
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.15s;
+}
+.ico:hover { background: rgba(255, 255, 255, 0.1); }
+.ico:hover svg { stroke: #ffffff; }
+
+/* separador antes de la X */
+.sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 0 4px;
+}
+.cerrar:hover { background: rgba(255, 70, 70, 0.25); }
+.cerrar:hover svg { stroke: #ff6b6b; }
+
+/* Cuerpo */
+.cuerpo {
+  padding: 10px 22px;
+  opacity: 0;
+  transition: opacity 0.25s ease 0.15s;
+}
+.isla.abierta .cuerpo { opacity: 1; }
+
+.hint {
+  color: #8a8a8a;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 14px;
+}
+
+/* ===== Tarjeta de música ===== */
+.musica { padding: 2px 6px; position: relative; }
+
+/* foto del álbum de fondo, borrosa y oscura */
+.mus-fondo {
+  position: absolute;
+  inset: -14px;              /* se sale un poco para cubrir el borde */
+  background-size: cover;
+  background-position: center;
+  filter: blur(26px) brightness(0.5) saturate(1.3);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  z-index: 0;
+  border-radius: 18px;
+}
+.mus-fondo.visible { opacity: 1; }
+/* el contenido va por encima del fondo */
+.mus-top, .mus-barra, .mus-ctrl { position: relative; z-index: 1; }
+
+.mus-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.mus-caratula {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #2a2a2a;   /* gris si no hay carátula */
+  flex-shrink: 0;
+}
+.mus-info { min-width: 0; }
+.mus-titulo {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mus-artista {
+  font-size: 13px;
+  color: #9a9a9a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* barra de avance */
+.mus-barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.mus-tiempo {
+  font-size: 11px;
+  color: #8a8a8a;
+  width: 34px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.mus-pista {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.mus-progreso {
+  height: 100%;
+  width: 0%;
+  background: #fff;
+  border-radius: 999px;
+  transition: width 0.4s linear;
+}
+
+/* botones */
+.mus-ctrl {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+.mus-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s;
+}
+.mus-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: #eee;
+  stroke: #eee;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.mus-btn.grande { width: 48px; height: 48px; }
+.mus-btn.grande svg { width: 26px; height: 26px; }
+.mus-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* ===== Pestañas: mostrar solo el panel activo ===== */
+.ico.activo { background: rgba(255, 255, 255, 0.14); }
+.ico.activo svg { stroke: #fff; }
+
+.panel { display: none; }
+/* Al cambiar de pestaña: desliza desde el lado con un pequeño desenfoque. */
+.panel.activo { display: block; animation: deslizar 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes deslizar {
+  from { opacity: 0; transform: translateX(28px); filter: blur(6px); }
+  to   { opacity: 1; transform: translateX(0); filter: blur(0); }
+}
+
+/* ===== Reloj + Clima ===== */
+.rc {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.rc-reloj {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.hora {
+  font-size: 34px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.fecha { font-size: 13px; color: #9a9a9a; margin-top: 6px; text-transform: capitalize; }
+
+.rc-clima {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.clima-icono { font-size: 34px; }
+.clima-temp { font-size: 26px; font-weight: 700; color: #fff; line-height: 1; }
+.clima-ciudad { font-size: 12px; color: #9a9a9a; margin-top: 4px; }
+.clima-maxmin { font-size: 11px; color: #7a7a7a; margin-top: 2px; }
+
+.rc-ciudad { display: flex; gap: 8px; }
+.rc-ciudad input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: #eee;
+  font-size: 13px;
+  outline: none;
+}
+.rc-ciudad input::placeholder { color: #777; }
+.rc-ciudad button {
+  background: rgba(255, 255, 255, 0.14);
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rc-ciudad button:hover { background: rgba(255, 255, 255, 0.22); }
+
+/* ===== Controles ===== */
+.ctrl-fila {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ctrl-fila:last-child { border-bottom: none; }
+.ctrl-lbl { width: 70px; font-size: 14px; color: #ccc; }
+.ctrl-botones { display: flex; gap: 10px; }
+.ctrl-b {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 10px;
+  width: 44px;
+  height: 36px;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+.ctrl-b:hover { background: rgba(255, 255, 255, 0.2); }
+.ctrl-slider { flex: 1; accent-color: #fff; cursor: pointer; }
+.ctrl-chip {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ctrl-chip:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* ===== Cambiar ventana ===== */
+.vent { display: flex; gap: 16px; padding: 20px 6px; }
+.vent-b {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  border-radius: 16px;
+  padding: 20px;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: background 0.15s;
+}
+.vent-b:hover { background: rgba(255, 255, 255, 0.16); }
+.vent-ic { font-size: 28px; }
+.vent-txt { font-size: 14px; text-align: left; }
+.vent-txt small { color: #9a9a9a; font-size: 11px; }
+
+/* ===== Calendario ===== */
+.cal {
+  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.cal-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.cal-mes {
+  font-size: 14px;
+  color: #fff;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.cal-nav {
+  background: none;
+  border: none;
+  color: #bbb;
+  font-size: 18px;
+  cursor: pointer;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+.cal-nav:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+.cal-dias-sem, .cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.cal-dias-sem span {
+  text-align: center;
+  font-size: 10px;
+  color: #777;
+  padding: 2px 0;
+}
+.cal-celda {
+  text-align: center;
+  font-size: 12px;
+  color: #ccc;
+  padding: 5px 0;
+  border-radius: 7px;
+}
+.cal-celda.vacia { color: transparent; }
+.cal-celda.hoy {
+  background: #fff;
+  color: #111;
+  font-weight: 700;
+}
+
+/* botón ancho del panel ventanas */
+.vent-b.ancho { justify-content: center; }
+
+/* ===== Portapapeles y Estante (cabecera común) ===== */
+.pp-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.pp-titulo { font-size: 14px; color: #ddd; font-weight: 600; }
+.pp-borrar {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  border-radius: 8px;
+  padding: 5px 12px;
+  color: #ccc;
+  font-size: 12px;
+  cursor: pointer;
+}
+.pp-borrar:hover { background: rgba(255, 90, 90, 0.25); color: #fff; }
+.vacio { color: #777; font-size: 13px; text-align: center; margin-top: 40px; }
+
+/* lista del portapapeles */
+.pp-lista {
+  max-height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pp-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.pp-item:hover { background: rgba(255, 255, 255, 0.12); }
+.pp-tipo { font-size: 15px; flex-shrink: 0; }
+.pp-texto {
+  flex: 1;
+  font-size: 13px;
+  color: #eee;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pp-copiado { font-size: 11px; color: #6ad66a; opacity: 0; transition: opacity 0.2s; }
+.pp-item.ok .pp-copiado { opacity: 1; }
+.pp-img {
+  height: 40px;
+  max-width: 70px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.pp-img-lbl { color: #9a9a9a; }
+
+/* estante: cuadrícula de archivos */
+.est-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.est-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 12px 6px;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s;
+}
+.est-card:hover { background: rgba(255, 255, 255, 0.12); }
+.est-ic { font-size: 30px; }
+.est-nom {
+  font-size: 11px;
+  color: #ccc;
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.est-x {
+  position: absolute;
+  top: 2px; right: 4px;
+  color: #999;
+  font-size: 14px;
+  opacity: 0;
+}
+.est-card:hover .est-x { opacity: 1; }
+.est-x:hover { color: #ff6b6b; }
+
+/* botón pin activo (isla fijada) */
+#btn-pin.pin-on { background: rgba(120, 180, 255, 0.28); }
+#btn-pin.pin-on svg { stroke: #7ab4ff; }
+
+/* ===== Sitios web ===== */
+.web-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+  min-height: 60px;
+}
+.web-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s;
+}
+.web-card:hover { background: rgba(255, 255, 255, 0.14); }
+.web-nom { font-size: 13px; color: #fff; font-weight: 600; }
+.web-dir {
+  font-size: 11px;
+  color: #8a8a8a;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.web-x {
+  position: absolute; top: 4px; right: 7px;
+  color: #999; font-size: 14px; opacity: 0;
+}
+.web-card:hover .web-x { opacity: 1; }
+.web-x:hover { color: #ff6b6b; }
+
+.web-form { display: flex; gap: 8px; }
+.web-in {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 7px 10px;
+  color: #eee;
+  font-size: 12px;
+  outline: none;
+  min-width: 0;
+}
+.web-in::placeholder { color: #777; }
+
+/* ===== Widgets del PC ===== */
+.wg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 6px;
+}
+.wg-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 16px;
+}
+.wg-lbl { font-size: 12px; color: #9a9a9a; }
+.wg-val { font-size: 30px; font-weight: 700; color: #fff; margin-top: 6px; line-height: 1; }
+.wg-sub { font-size: 12px; color: #8a8a8a; margin-top: 4px; }
+.wg-barra {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.wg-barra-ll { height: 100%; width: 0%; background: #6ad66a; border-radius: 999px; transition: width 0.4s ease; }
+.wg-barra-ll.azul { background: #5aa9ff; }
+.wg-barra-ll.naranja { background: #ffb15a; }
+
+/* ===== Tareas + Recordatorios ===== */
+.tr-cols { display: flex; gap: 16px; }
+.tr-col { flex: 1; min-width: 0; }
+.tr-lista {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  min-height: 40px;
+}
+.tr-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.tr-check {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid #888;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.tr-check.ok { background: #6ad66a; border-color: #6ad66a; }
+.tr-check.ok::after { content: "✓"; color: #111; font-size: 11px; font-weight: 700; }
+.tr-texto { flex: 1; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-item.hecha .tr-texto { color: #777; text-decoration: line-through; }
+.tr-x { color: #888; cursor: pointer; font-size: 15px; }
+.tr-x:hover { color: #ff6b6b; }
+.rec-cuando { font-size: 11px; color: #8a9bd6; margin-left: 4px; }
+
+.tr-form { display: flex; gap: 6px; }
+.rec-form { flex-direction: column; }
+
+/* ===== Micrófono ===== */
+.mic-caja { text-align: center; padding: 20px 10px; }
+.mic-circulo {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  border: 3px solid #6ad66a;
+  background: rgba(106, 214, 106, 0.12);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  transition: all 0.2s;
+}
+.mic-circulo svg { width: 38px; height: 38px; fill: none; stroke: #6ad66a; stroke-width: 1.6; }
+.mic-circulo.mute {
+  border-color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.12);
+}
+.mic-circulo.mute svg { stroke: #ff6b6b; }
+.mic-estado { font-size: 16px; color: #fff; font-weight: 600; margin-top: 14px; }
+.mic-ayuda { font-size: 12px; color: #8a8a8a; margin-top: 4px; }
+
+/* ===== Aviso flotante de recordatorio ===== */
+.aviso {
+  position: fixed;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 20, 22, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  z-index: 999;
+  min-width: 280px;
+  text-align: center;
+  animation: aparece 0.3s ease;
+}
+.aviso-tit { font-size: 13px; color: #ffcf6b; font-weight: 600; }
+.aviso-txt { font-size: 16px; color: #fff; margin: 8px 0 14px; }
+.aviso-btns { display: flex; gap: 10px; justify-content: center; }
+.aviso-b {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+  color: #eee;
+  font-size: 13px;
+  cursor: pointer;
+}
+.aviso-b:hover { background: rgba(255, 255, 255, 0.2); }
+.aviso-b.listo { background: rgba(106, 214, 106, 0.25); color: #bfe8bf; }
+
+/* ===== Configuración ===== */
+.cfg-bloque { padding: 14px 6px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.cfg-bloque:last-child { border-bottom: none; }
+.cfg-titulo { font-size: 13px; color: #bbb; margin-bottom: 12px; }
+.cfg-temas { display: flex; gap: 12px; }
+.tema-b {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.tema-b.activo { border-color: #fff; }
+.cfg-pos { display: flex; gap: 10px; }
+.pos-b {
+  flex: 1;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px;
+  color: #ddd;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pos-b:hover { background: rgba(255,255,255,0.16); }
+.pos-b.activo { border-color: #fff; color: #fff; background: rgba(255,255,255,0.16); }
+
+/* Temas de color: cambian el fondo de la isla */
+.isla.tema-grafito, .isla.tema-grafito.abierta { background: rgba(43,47,54,0.92); }
+.isla.tema-azul,    .isla.tema-azul.abierta    { background: rgba(19,38,63,0.92); }
+.isla.tema-lavanda, .isla.tema-lavanda.abierta { background: rgba(42,33,64,0.92); }
