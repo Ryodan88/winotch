@@ -1,6 +1,12 @@
 // Lógica de la isla.
-const { getCurrentWindow } = window.__TAURI__.window;
-const { invoke } = window.__TAURI__.core;
+// Acceso seguro a Tauri. En la versión instalada (release), a veces este
+// script corre antes de que window.__TAURI__ exista. Si lo leemos directo en
+// la primera línea y aún no está, TODO el script se rompe (no cambia de
+// pestaña, no ajusta la ventana). Por eso usamos funciones que lo leen
+// cuando ya está listo.
+function tauri() { return window.__TAURI__; }
+function getCurrentWindow() { return tauri().window.getCurrentWindow(); }
+async function invoke(cmd, args) { return tauri().core.invoke(cmd, args); }
 
 // ---------- utilidades ----------
 function tiempo(s) {
@@ -542,8 +548,6 @@ function cambiarPestana(tab) {
 
 // ---------- ABRIR / CERRAR / PIN / ZONAS MUERTAS ----------
 let fijada = false;      // ¿pin activo? (se queda abierta)
-const win = getCurrentWindow();
-const { LogicalSize } = window.__TAURI__.window;
 
 // Tamaños de la ventana. Cerrada = chica (solo el notch, sin zonas muertas).
 // Abierta = grande. Así no hay bordes invisibles que roben clics.
@@ -552,7 +556,8 @@ const TAM_ABIERTA = { w: 600, h: 480 };
 
 async function ventana(w, h) {
   try {
-    await win.setSize(new LogicalSize(w, h));
+    const { LogicalSize } = tauri().window;
+    await getCurrentWindow().setSize(new LogicalSize(w, h));
     // reubicar según la posición elegida (arriba / izquierda / derecha)
     await invoke("mover_isla", { posicion: cfgActual.posicion });
   } catch (e) {}
@@ -586,8 +591,16 @@ function cerrar() {
   }, 180);
 }
 
+// Espera a que window.__TAURI__ esté listo (en release puede tardar un poco).
+function cuandoTauriListo(cb, intentos = 50) {
+  if (window.__TAURI__ && window.__TAURI__.core) { cb(); return; }
+  if (intentos <= 0) { cb(); return; } // intentar igual, por si acaso
+  setTimeout(() => cuandoTauriListo(cb, intentos - 1), 60);
+}
+
 // ---------- ARRANQUE ----------
 window.addEventListener("DOMContentLoaded", () => {
+ cuandoTauriListo(() => {
   const isla = document.getElementById("isla");
 
   // Abrir al pasar el mouse por encima de la isla; cerrar al salir.
@@ -722,7 +735,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   // Cuando arrastran archivos ENCIMA de la isla: abrirla y mostrar el estante,
   // para que el usuario pueda soltarlos adentro.
-  win.onDragDropEvent((ev) => {
+  getCurrentWindow().onDragDropEvent((ev) => {
     const tipo = ev.payload.type;
     if (tipo === "enter" || tipo === "over") {
       abrir();
@@ -756,4 +769,5 @@ window.addEventListener("DOMContentLoaded", () => {
 
   // Al arrancar: ventana chica (solo el notch).
   ventana(TAM_CERRADA.w, TAM_CERRADA.h);
+ }); // fin cuandoTauriListo
 });

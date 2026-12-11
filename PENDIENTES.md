@@ -89,9 +89,25 @@ Hecha en Rust + Tauri. Usa poca RAM (~35 MB en dev).
   pega imágenes). Nota: Windows debe tener el historial activado; si no, Win+V
   ofrece activarlo.
 
+## ✅ Hecho (tanda 12, 11 dic)
+- **Nombre cambiado a "winotch"** (antes minotch): en package.json,
+  tauri.conf.json, Cargo.toml, main.rs. Identificador com.diego.winotch.
+- **BUILD FINAL hecha** (release):
+  - App: `winotch.exe` = 6.5 MB
+  - Instalador MSI = 3.15 MB
+  - Instalador setup (NSIS) = 2.26 MB
+  - Ubicación: `src-tauri\target\release\` y `...\bundle\`
+- **Repo Git iniciado** y primer commit hecho (46 archivos, 0.4 MB; target y
+  node_modules quedan FUERA por el .gitignore). Identidad: Ryodan88.
+
+## ✅ Hecho (tanda 13)
+- **Subido a GitHub**: https://github.com/Ryodan88/winotch
+  Rama main. Respaldo en la nube listo. (Solo código, 0.4 MB; sin target.)
+
 ## 🔜 Siguientes (pendientes)
-- [ ] **Optimizar RAM / build final** (medir tamaño real del instalador).
 - [ ] **Mover la isla con el mouse** (arrastrar). (Diego: no urgente.)
+- [ ] Ya se puede borrar `target` para liberar ~18 GB (se regenera al compilar).
+      Comando: Remove-Item "...\minotch\src-tauri\target" -Recurse -Force
 
 ## ❌ Descartadas por Diego
 - Hora mundial.

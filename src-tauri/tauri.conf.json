@@ -11,8 +11,9 @@
     "windows": [
       {
         "title": "winotch",
-        "width": 600,
-        "height": 480,
+        "width": 220,
+        "height": 34,
+        "visible": false,
         "decorations": false,
         "transparent": true,
         "alwaysOnTop": true,

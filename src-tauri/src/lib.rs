@@ -82,6 +82,10 @@ pub fn run() {
                 }
             }
 
+            // Ya posicionada, mostrarla (arrancaba invisible para que no se
+            // vea un parpadeo de bordes al colocarla).
+            let _ = win.show();
+
             // Cargar portapapeles y estante guardados en disco.
             porta::init(app.handle());
             estante::init(app.handle());
